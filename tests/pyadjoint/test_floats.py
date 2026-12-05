@@ -3,9 +3,12 @@ import math
 import numpy as np
 import operator
 import sympy as sp
+from unittest.mock import MagicMock
+from checkpoint_schedules import SingleDiskStorageSchedule
 from numpy.testing import assert_approx_equal
 from numpy.random import rand
 from pyadjoint import *
+from pyadjoint.tape import TapePackageData
 
 
 def test_float_addition():
@@ -457,3 +460,16 @@ def test_scipy_failure():
     rf = ReducedFunctional(b, Control(a))
     with pytest.raises(SciPyConvergenceError):
         _ = minimize(rf)
+
+
+def test_checkpointed_functional_with_zero_recorded_value():
+    # A mock package lets the manager accept a disk schedule; AdjFloat checkpoints stay in memory.
+    tape = Tape(package_data={"disk": MagicMock(spec=TapePackageData)})
+    set_working_tape(tape)
+    tape.enable_checkpointing(SingleDiskStorageSchedule())
+    x = AdjFloat(0.0)
+    J = 0.0
+    for _ in tape.timestepper(iter(range(3))):
+        J += x * x  # J(x) = 3 x^2
+    rf = ReducedFunctional(J, Control(x))
+    assert rf(AdjFloat(2.0)) == 12.0

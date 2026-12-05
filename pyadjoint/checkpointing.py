@@ -358,7 +358,7 @@ class CheckpointManager:
                 else:
                     to_keep = to_keep.union(current_step.adjoint_dependencies,
                                             current_step.checkpointable_state)
-            if functional:
+            if functional is not None:
                 to_keep = to_keep.union([functional.block_variable])
 
             for var in current_step.checkpointable_state - to_keep.union(self._global_deps):
@@ -440,7 +440,7 @@ class CheckpointManager:
             # Output variables are used for the last time when running
             # backwards.
             to_keep = current_step.checkpointable_state
-            if functional:
+            if functional is not None:
                 to_keep = to_keep.union([functional.block_variable])
             for block in current_step:
                 block.reset_adjoint_state()
