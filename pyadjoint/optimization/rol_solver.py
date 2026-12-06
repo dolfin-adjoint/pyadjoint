@@ -102,9 +102,14 @@ try:
             return sum(x._ad_dim() for x in self.dat)
 
         def reduce(self, r, r0):
+            # ROL expects the reduction over the whole vector, so combine the rank
+            # results of each entry; an entry without a communicator is the same on every rank.
             res = r0
             for x in self.dat:
-                res = x._reduce(r, res)
+                local = x._reduce(r, r0)
+                comm = getattr(x, "comm", None)
+                for value in comm.allgather(local) if comm is not None else [local]:
+                    res = r(value, res)
             return res
 
         def applyUnary(self, f):
