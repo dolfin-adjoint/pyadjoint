@@ -457,3 +457,11 @@ def test_scipy_failure():
     rf = ReducedFunctional(b, Control(a))
     with pytest.raises(SciPyConvergenceError):
         _ = minimize(rf)
+
+
+def test_solve_adjoint_seed():
+    a = AdjFloat(2.0)
+    b = a * a
+    control = Control(a)
+    solve_adjoint(b, adj_value=3.0)
+    assert control.adj_value == 12.0
