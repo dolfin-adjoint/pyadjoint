@@ -179,7 +179,7 @@ def solve_adjoint(J, tape=None, adj_value=1.0):
     """
     tape = tape or get_working_tape()
     tape.reset_variables()
-    J.adj_value = adj_value
+    J.block_variable.adj_value = adj_value
 
     with stop_annotating():
         tape.evaluate_adj(markings=False)
